@@ -1,23 +1,7 @@
-import { ExtrudeGeometry, Matrix4, Quaternion, Shape, ShapeGeometry, Vector3 } from 'three';
+import { ExtrudeGeometry, Matrix4, Quaternion, Shape, ShapeGeometry, Vector2, Vector3 } from 'three';
+import { PLANE_OUTLINE } from './planeOutline';
 
-// Right half of an airliner seen from above, nose towards +y, about one unit long.
-const HALF_OUTLINE: [x: number, y: number][] = [
-  [0, 0.5],
-  [0.045, 0.43],
-  [0.055, 0.34],
-  [0.055, 0.15],
-  [0.48, -0.12],
-  [0.48, -0.21],
-  [0.055, -0.08],
-  [0.04, -0.33],
-  [0.17, -0.44],
-  [0.17, -0.5],
-  [0, -0.45],
-];
-
-const shape = new Shape();
-HALF_OUTLINE.forEach(([x, y], i) => (i === 0 ? shape.moveTo(x, y) : shape.lineTo(x, y)));
-[...HALF_OUTLINE].reverse().forEach(([x, y]) => shape.lineTo(-x, y));
+const shape = new Shape(PLANE_OUTLINE.map(([x, y]) => new Vector2(x, y)));
 
 export const planeGeometry = new ShapeGeometry(shape);
 

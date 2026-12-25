@@ -17,7 +17,7 @@ No backend is needed: with `VITE_ENABLE_MOCKS=true` (the default in `.env`), Moc
 | `npm test` | Unit and integration tests |
 | `npm run lint` | ESLint |
 | `npm run build` | Type-check and production build |
-| `npm run generate:land` | Rebuild the globe's land dots from Natural Earth data |
+| `npm run generate:land` | Rebuild the land dots for the globe and the card maps from Natural Earth data |
 
 ### Using the Spring backend
 
@@ -56,5 +56,6 @@ src/
 - **React Hook Form and Zod** give each form one schema for both validation and types.
 - **Native `<dialog>`** provides focus trapping, Escape and focus return without a library.
 - **The globe is optional.** Three.js loads in its own chunk; without WebGL it is never downloaded, the hero shows a photo and the itinerary a plain list. Rendering stops off screen, and reduced motion gets a still globe.
+- **Tour cards draw their route on a flat SVG map** made from the same coastlines as the globe, so the list does not depend on Three.js.
 - **City actions exist outside the canvas**, so keyboard and screen reader users can do everything the globe offers.
 - **Tests render the real routes** and mock only the network.

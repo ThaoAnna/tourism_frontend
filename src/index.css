@@ -1,6 +1,11 @@
 @import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/figtree";
 
 @theme {
+  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", var(--font-sans);
+
   --color-navy: #132238;
   --color-navy-light: #1a2f4a;
   --color-emerald: #1f7a5c;
@@ -22,6 +27,12 @@
   body {
     @apply antialiased bg-sand text-ink;
     font-feature-settings: "kern" 1, "liga" 1;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
   }
 
   #root {
@@ -84,6 +95,35 @@
 
   .nav-link {
     @apply text-sm font-medium text-ink/80 hover:text-navy transition-colors duration-200;
+  }
+}
+
+/* The plane on a tour card flies its route while the card is hovered or focused. */
+.route-plane {
+  offset-rotate: auto 90deg;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .group:hover .route-plane,
+  .group:focus-within .route-plane {
+    animation: fly-route var(--flight-time) ease-in-out infinite;
+  }
+}
+
+@keyframes fly-route {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  8%,
+  88% {
+    opacity: 1;
+  }
+  96%,
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
   }
 }
 

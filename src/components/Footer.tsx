@@ -7,7 +7,7 @@ export default function Footer() {
       <Container className="section-spacing">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10 lg:gap-16">
           <div className="md:col-span-2">
-            <h2 className="text-3xl md:text-4xl font-serif italic tracking-wide text-gold mb-4">
+            <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-gold mb-4">
               Wanderluster
             </h2>
             <p className="text-base text-white/70 leading-relaxed font-light max-w-xl">

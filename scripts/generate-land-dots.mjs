@@ -1,5 +1,6 @@
 // Turns Natural Earth coastlines (public domain, via world-atlas) into the dots
-// drawn on the globe. Output: Int16 pairs of [latitude, longitude] in 1/100 degree.
+// drawn on the globe (land-dots.bin: Int16 pairs of [latitude, longitude] in 1/100
+// degree) and into the flat map on the tour cards (land-map.svg).
 // Run with: npm run generate:land
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -70,3 +71,30 @@ scan(WORLD_STEP, { south: -84, north: 84, west: -180, east: 180 }, (lat, lon) =>
 
 writeFileSync(OUTPUT, Buffer.from(Int16Array.from(dots).buffer));
 console.log(`${dots.length / 2} dots`);
+
+// The flat map uses the projection in src/features/tours/routeMap.ts. Each run of land is
+// one line whose dash pattern draws the dots, which keeps the file small.
+const MAP = { north: 60, south: 28, west: -30, east: 56, lonScale: 0.725, unitsPerDegree: 10 };
+const MAP_STEP = 3.5;
+const mapWidth = (MAP.east - MAP.west) * MAP.lonScale * MAP.unitsPerDegree;
+const mapHeight = (MAP.north - MAP.south) * MAP.unitsPerDegree;
+const round = (value) => Number(value.toFixed(2));
+
+let runs = '';
+for (let row = 0; row * MAP_STEP <= mapHeight; row++) {
+  const y = row * MAP_STEP;
+  const lat = MAP.north - y / MAP.unitsPerDegree;
+  let start = null;
+  for (let x = row % 2 ? MAP_STEP / 2 : 0; x <= mapWidth + MAP_STEP; x += MAP_STEP) {
+    const land = x <= mapWidth && isLand(lat, MAP.west + x / MAP.unitsPerDegree / MAP.lonScale);
+    if (land) start ??= x;
+    else if (start !== null) {
+      runs += `M${round(start)} ${round(y)}h${round(x - start - MAP_STEP + 0.1)}`;
+      start = null;
+    }
+  }
+}
+writeFileSync(
+  new URL('../src/features/tours/land-map.svg', import.meta.url),
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${mapWidth}" height="${mapHeight}" viewBox="0 0 ${mapWidth} ${mapHeight}"><path d="${runs}" fill="none" stroke="#8fb3d1" stroke-width="2.1" stroke-linecap="round" stroke-dasharray="0 ${MAP_STEP}"/></svg>\n`
+);

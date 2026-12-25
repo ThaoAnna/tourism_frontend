@@ -19,7 +19,7 @@ const TourList: React.FC<TourListProps> = ({
         {[1, 2, 3, 4, 5, 6].map((i) => (
           <div
             key={i}
-            className="bg-sand-dark rounded-2xl h-[28rem] animate-pulse"
+            className="bg-navy/15 rounded-2xl h-[36rem] animate-pulse"
           />
         ))}
       </div>

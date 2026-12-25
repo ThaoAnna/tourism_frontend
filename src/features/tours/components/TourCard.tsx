@@ -1,9 +1,9 @@
-import React from "react";
 import { Link } from "react-router";
 import { motion } from "framer-motion";
-import { MapPin, Star } from "lucide-react";
+import { ArrowRight, Star } from "lucide-react";
 import type { Tour } from "../../../types";
 import { formatPrice } from "../../../utils/helpers";
+import RouteMap from "./RouteMap";
 
 interface TourCardProps {
   tour: Tour;
@@ -11,21 +11,12 @@ interface TourCardProps {
   index?: number;
 }
 
-const TourCard: React.FC<TourCardProps> = ({
-  tour,
-  onBookClick,
-  index = 0,
-}) => {
+export default function TourCard({ tour, onBookClick, index = 0 }: TourCardProps) {
   const detailUrl = `/tour/${tour.id}`;
-  const locationLabel = tour.route.slice(0, 3).join(" · ");
-  const shortDescription =
-    tour.description.length > 110
-      ? `${tour.description.slice(0, 110).trim()}…`
-      : tour.description;
 
   return (
     <motion.article
-      className="group bg-white rounded-2xl overflow-hidden border border-navy/5 shadow-md shadow-navy/5 flex flex-col h-full"
+      className="group flex h-full flex-col overflow-hidden rounded-2xl bg-navy text-white shadow-lg shadow-navy/15"
       initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-40px" }}
@@ -34,78 +25,79 @@ const TourCard: React.FC<TourCardProps> = ({
         delay: Math.min(index * 0.08, 0.4),
         ease: [0.22, 1, 0.36, 1] as const,
       }}
-      whileHover={{ y: -6, boxShadow: "0 20px 40px -12px rgba(19, 34, 56, 0.18)" }}
     >
       <Link
         to={detailUrl}
-        className="relative block overflow-hidden"
+        className="block"
         // The title below is the accessible link to the same page.
         tabIndex={-1}
         aria-hidden
       >
-        <img
-          src={tour.imageUrl}
-          alt=""
-          loading="lazy"
-          className="w-full h-56 object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-navy/40 via-transparent to-transparent pointer-events-none" />
-        <span className="absolute top-3 left-3 bg-white/95 text-navy px-3 py-1 rounded-full text-xs font-semibold shadow-sm">
-          {tour.style}
-        </span>
-        <span className="absolute top-3 right-3 bg-navy/80 text-white px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-sm">
-          {tour.duration} Days
-        </span>
+        <div className="relative overflow-hidden">
+          <img
+            src={tour.imageUrl}
+            alt=""
+            loading="lazy"
+            className="h-52 w-full object-cover transition-transform duration-700 ease-out motion-safe:group-hover:scale-105"
+          />
+          {/* The photo fades into the night map below it. */}
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy to-transparent to-50%" />
+          <span className="absolute left-4 top-4 rounded-full bg-navy/80 px-3 py-1 text-xs font-semibold text-white">
+            {tour.style}
+          </span>
+        </div>
+        <RouteMap route={tour.route} />
       </Link>
 
-      <div className="p-5 md:p-6 flex flex-col flex-1">
-        <h3 className="text-lg font-bold text-ink leading-snug">
-          <Link to={detailUrl} className="hover:text-emerald transition-colors">
+      <div className="flex flex-1 flex-col p-5 pt-4 md:p-6 md:pt-4">
+        <h3 className="text-xl font-bold leading-snug tracking-tight">
+          <Link
+            to={detailUrl}
+            className="rounded transition-colors hover:text-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+          >
             {tour.name}
           </Link>
         </h3>
 
-        <div className="flex items-center gap-1.5 mt-2 text-sm text-muted">
-          <MapPin className="w-4 h-4 text-terracotta shrink-0" aria-hidden />
-          <span className="truncate">{locationLabel}</span>
-        </div>
-
-        <p className="mt-3 text-sm text-muted leading-relaxed line-clamp-2">
-          {shortDescription}
+        <p className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-white/75">
+          {tour.route.map((stop, i) => (
+            <span key={i} className="inline-flex items-center gap-1.5">
+              {stop}
+              {i < tour.route.length - 1 && (
+                <ArrowRight className="size-3 text-gold" aria-label="to" />
+              )}
+            </span>
+          ))}
         </p>
 
         {tour.rating !== undefined && (
-          <div className="flex items-center gap-1.5 mt-3 text-sm">
-            <Star className="w-4 h-4 fill-gold text-gold" aria-hidden />
-            <span className="font-semibold text-ink">{tour.rating.toFixed(1)}</span>
-            <span className="text-muted">({tour.reviewCount ?? 0} reviews)</span>
-          </div>
+          <p className="mt-3 flex items-center gap-1.5 text-sm">
+            <Star className="size-4 fill-gold text-gold" aria-hidden />
+            <span className="font-semibold">{tour.rating.toFixed(1)}</span>
+            <span className="text-white/70">({tour.reviewCount ?? 0} reviews)</span>
+          </p>
         )}
 
-        <div className="mt-auto pt-5 border-t border-navy/5">
-          <div className="flex items-end justify-between gap-3 mb-4">
-            <div>
-              <p className="text-xs text-muted uppercase tracking-wide font-medium">
-                From
-              </p>
-              <p className="text-2xl font-bold text-emerald leading-none mt-0.5">
+        <div className="mt-auto pt-5">
+          <div className="flex items-end justify-between gap-3 border-t border-white/10 pt-4">
+            <p className="text-sm text-white/70">
+              From{" "}
+              <span className="font-display text-2xl font-bold text-white">
                 {formatPrice(tour.totalPrice.min)}
-              </p>
-              <p className="text-xs text-muted mt-1">per person</p>
-            </div>
-            <p className="text-xs text-muted text-right pb-0.5">
-              up to {formatPrice(tour.totalPrice.max)}
+              </span>{" "}
+              per person
             </p>
+            <p className="shrink-0 text-sm font-semibold text-white">{tour.duration} days</p>
           </div>
 
-          <div className="flex gap-2">
-            <Link to={detailUrl} className="btn-outline flex-1">
+          <div className="mt-4 flex gap-2">
+            <Link to={detailUrl} className="btn-secondary flex-1 !px-4 focus:ring-offset-navy">
               View Details
             </Link>
             <button
               type="button"
               onClick={() => onBookClick(tour)}
-              className="btn-emerald flex-1"
+              className="btn-primary flex-1 !px-4 focus:ring-offset-navy"
             >
               Book Now
             </button>
@@ -114,6 +106,4 @@ const TourCard: React.FC<TourCardProps> = ({
       </div>
     </motion.article>
   );
-};
-
-export default TourCard;
+}

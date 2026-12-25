@@ -29,7 +29,7 @@ export default function Header() {
       <Container className="flex items-center justify-between h-16">
         <Link
           to="/"
-          className="text-xl font-bold tracking-tight text-navy"
+          className="font-display text-xl font-bold tracking-tight text-navy"
           onClick={() => setMobileOpen(false)}
         >
           Wanderluster
