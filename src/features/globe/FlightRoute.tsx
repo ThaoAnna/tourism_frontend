@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { CatmullRomCurve3, CurvePath, MathUtils, TubeGeometry, Vector3, type Group, type Mesh } from 'three';
+import { CatmullRomCurve3, CurvePath, MathUtils, TubeGeometry, Vector3, type Camera, type Group } from 'three';
 import type { City } from './cities';
 import { flightPath, toVector } from './geo';
+import { planeGeometry, planeOutlineGeometry, planeRotation } from './plane';
 import { spreadLabels } from './spreadLabels';
 
 const SEGMENTS_PER_LEG = 48;
@@ -10,6 +11,8 @@ const RADIAL_SEGMENTS = 6;
 const INDICES_PER_SEGMENT = RADIAL_SEGMENTS * 6;
 const SECONDS_PER_LEG = 0.8;
 const PLANE_LOOP_SECONDS = 9;
+/** Relative to the camera distance, so the plane keeps its size on screen. */
+const PLANE_SIZE = 0.036;
 
 // Transparent objects draw last, which keeps the route above the land dots.
 const ON_TOP = { transparent: true, toneMapped: false };
@@ -23,9 +26,26 @@ interface FlightRouteProps {
   labelsRef: RefObject<HTMLElement | null>;
 }
 
+/** Moves the plane, turning it smoothly where the route bends at a city. */
+function flyPlane(
+  plane: Group,
+  position: Vector3,
+  direction: Vector3,
+  camera: Camera,
+  delta: number
+) {
+  const rotation = planeRotation(position, direction);
+  const jumped = !plane.visible || plane.position.distanceTo(position) > 0.05;
+  if (jumped) plane.quaternion.copy(rotation);
+  else plane.quaternion.slerp(rotation, 1 - Math.exp(-7 * delta));
+  plane.position.copy(position);
+  plane.scale.setScalar(camera.position.distanceTo(position) * PLANE_SIZE);
+  plane.visible = true;
+}
+
 /** Mount with a key per route: the drawing animation starts on mount. */
 export default function FlightRoute({ cities, animated, progress, labelsRef }: FlightRouteProps) {
-  const planeRef = useRef<Mesh>(null);
+  const planeRef = useRef<Group>(null);
   const markersRef = useRef<Group>(null);
   const elapsed = useRef(0);
   const flown = useRef(progress ?? 0);
@@ -83,18 +103,26 @@ export default function FlightRoute({ cities, animated, progress, labelsRef }: F
     const plane = planeRef.current;
     if (!plane) return;
     if (progress !== undefined) {
-      // Leads the line while it moves between two stops.
+      // Leads the line while it moves between two stops, in either direction.
+      const remaining = progress - drawn;
+      if (legs.length === 0 || Math.abs(remaining) < 0.01) {
+        plane.visible = false;
+        return;
+      }
       const leg = Math.min(Math.floor(drawn), legs.length - 1);
-      plane.visible = legs.length > 0 && Math.abs(drawn - progress) > 0.01;
-      if (plane.visible) path.curves[leg].getPointAt(drawn - leg, plane.position);
+      const curve = path.curves[leg];
+      const direction = curve.getTangentAt(drawn - leg).multiplyScalar(Math.sign(remaining));
+      flyPlane(plane, curve.getPointAt(drawn - leg), direction, camera, delta);
       return;
     }
+
     const flying = drawn - legs.length;
-    plane.visible = animated && legs.length > 0 && flying > 0;
-    if (plane.visible) {
-      const loop = ((flying * SECONDS_PER_LEG) / PLANE_LOOP_SECONDS) % 1;
-      path.getPointAt(loop, plane.position);
+    if (!animated || legs.length === 0 || flying <= 0) {
+      plane.visible = false;
+      return;
     }
+    const loop = ((flying * SECONDS_PER_LEG) / PLANE_LOOP_SECONDS) % 1;
+    flyPlane(plane, path.getPointAt(loop), path.getTangentAt(loop), camera, delta);
   });
 
   return (
@@ -112,10 +140,14 @@ export default function FlightRoute({ cities, animated, progress, labelsRef }: F
           </mesh>
         ))}
 
-      <mesh ref={planeRef} visible={false} renderOrder={3}>
-        <sphereGeometry args={[0.004, 16, 16]} />
-        <meshBasicMaterial color="#ffffff" {...ON_TOP} />
-      </mesh>
+      <group ref={planeRef} visible={false}>
+        <mesh geometry={planeOutlineGeometry} renderOrder={3}>
+          <meshBasicMaterial color="#0b1626" {...ON_TOP} depthTest={false} />
+        </mesh>
+        <mesh geometry={planeGeometry} renderOrder={4}>
+          <meshBasicMaterial color="#ffffff" {...ON_TOP} depthTest={false} />
+        </mesh>
+      </group>
 
       <group ref={markersRef}>
         {cities.map((city, i) => (
