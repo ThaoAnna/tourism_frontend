@@ -15,6 +15,7 @@ No backend is needed: with `VITE_ENABLE_MOCKS=true` (the default in `.env`), Moc
 | --- | --- |
 | `npm run dev` | Development server |
 | `npm test` | Unit and integration tests |
+| `npm run test:e2e` | Browser tests against the production build (first run `npx playwright install --only-shell chromium`) |
 | `npm run lint` | ESLint |
 | `npm run build` | Type-check and production build |
 | `npm run generate:land` | Rebuild the land dots for the globe and the card maps from Natural Earth data |
@@ -33,7 +34,7 @@ Types are in `src/types/index.ts`.
 
 ## CI and deployment
 
-GitHub Actions runs lint, tests and the build on every pull request and on `master` (`.github/workflows/ci.yml`).
+GitHub Actions runs lint, unit tests, browser tests and the build on every pull request and on `master` (`.github/workflows/ci.yml`).
 
 The site is static and set up for Vercel (`vercel.json`): import the repository there, no extra settings needed. The committed `.env` keeps the deployed site in demo mode. To use a real API, set `VITE_ENABLE_MOCKS=false` and `VITE_API_BASE_URL` in the Vercel project; that API must allow requests from the site's domain.
 
@@ -58,4 +59,4 @@ src/
 - **The globe is optional.** Three.js loads in its own chunk; without WebGL it is never downloaded, the hero shows a photo and the itinerary a plain list. Rendering stops off screen, and reduced motion gets a still globe.
 - **Tour cards draw their route on a flat SVG map** made from the same coastlines as the globe, so the list does not depend on Three.js.
 - **City actions exist outside the canvas**, so keyboard and screen reader users can do everything the globe offers.
-- **Tests render the real routes** and mock only the network.
+- **Tests render the real routes** and mock only the network. Playwright then covers what jsdom cannot: the globe, scrolling, dialogs, mobile layout and real photos.
