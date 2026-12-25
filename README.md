@@ -31,6 +31,12 @@ Create `.env.local` with `VITE_ENABLE_MOCKS=false`; Vite then proxies `/api` to 
 
 Types are in `src/types/index.ts`.
 
+## CI and deployment
+
+GitHub Actions runs lint, tests and the build on every pull request and on `master` (`.github/workflows/ci.yml`).
+
+The site is static and set up for Vercel (`vercel.json`): import the repository there, no extra settings needed. The committed `.env` keeps the deployed site in demo mode. To use a real API, set `VITE_ENABLE_MOCKS=false` and `VITE_API_BASE_URL` in the Vercel project; that API must allow requests from the site's domain.
+
 ## Structure
 
 ```
