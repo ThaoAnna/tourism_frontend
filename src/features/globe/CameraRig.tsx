@@ -26,7 +26,9 @@ export default function CameraRig({ view, stageRef, animated }: CameraRigProps) 
 
   useEffect(() => {
     drag.current = { lat: 0, lon: 0 };
-  }, [view]);
+    // Without animation frames are drawn on demand, so ask for one.
+    invalidate();
+  }, [view, invalidate]);
 
   useEffect(() => {
     let last: { x: number; y: number } | null = null;

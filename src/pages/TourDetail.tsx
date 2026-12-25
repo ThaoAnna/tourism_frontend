@@ -6,6 +6,7 @@ import StatusMessage from "../components/StatusMessage";
 import PageShell from "../components/layout/PageShell";
 import Container from "../components/layout/Container";
 import BookingDialog from "../features/booking/BookingDialog";
+import Itinerary from "../features/itinerary/Itinerary";
 import { useTour } from "../features/tours/api";
 import { getErrorStatus } from "../lib/api";
 import {
@@ -52,7 +53,7 @@ export default function TourDetail() {
     <PageShell>
       <Header />
 
-      <main className="flex-1 pb-16 lg:pb-24">
+      <main className="flex-1">
         {/* Hero */}
         <div className="relative h-64 sm:h-72 md:h-80 lg:h-[22rem] overflow-hidden">
           <img
@@ -99,7 +100,7 @@ export default function TourDetail() {
           </Container>
         </div>
 
-        <Container wide className="mt-8 lg:mt-12">
+        <Container wide className="mt-8 pb-16 lg:mt-12 lg:pb-24">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12 items-start">
             {/* Main content */}
             <div className="lg:col-span-2 space-y-10 md:space-y-14">
@@ -129,56 +130,6 @@ export default function TourDetail() {
                 <p className="text-muted leading-relaxed text-base md:text-lg">
                   {tour.description}
                 </p>
-              </section>
-
-              {/* Itinerary */}
-              <section>
-                <h2 className="text-xl md:text-2xl font-bold text-navy mb-6 tracking-tight">
-                  Tour Itinerary
-                </h2>
-                <div className="bg-white rounded-2xl border border-navy/5 p-6 md:p-8 shadow-sm shadow-navy/5">
-                  <div className="flex items-start gap-3 mb-8 pb-6 border-b border-navy/5">
-                    <div className="w-10 h-10 rounded-xl bg-emerald/10 flex items-center justify-center shrink-0">
-                      <MapPin className="w-5 h-5 text-emerald" />
-                    </div>
-                    <div>
-                      <p className="text-xs font-semibold uppercase tracking-wide text-muted mb-1">
-                        Full route
-                      </p>
-                      <p className="text-base font-semibold text-ink leading-snug">
-                        {tour.route.join(" → ")}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="relative">
-                    <div className="absolute left-[15px] top-2 bottom-2 w-px bg-emerald/20 hidden sm:block" />
-                    <div className="space-y-6">
-                      {tour.routeDetails.map((detail, index) => (
-                        <div key={index} className="flex gap-4 sm:gap-5">
-                          <div className="relative shrink-0">
-                            <div className="w-8 h-8 rounded-full bg-emerald text-white text-xs font-bold flex items-center justify-center relative z-10">
-                              {index + 1}
-                            </div>
-                          </div>
-                          <div className="flex-1 pt-0.5">
-                            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                              <span className="text-xs font-bold uppercase tracking-wide text-emerald">
-                                {detail.day}
-                              </span>
-                              <span className="font-semibold text-ink">{detail.location}</span>
-                            </div>
-                            {detail.description && (
-                              <p className="text-muted text-sm mt-1.5 leading-relaxed">
-                                {detail.description}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
               </section>
 
               {/* Highlights + Included */}
@@ -291,6 +242,8 @@ export default function TourDetail() {
             </aside>
           </div>
         </Container>
+
+        <Itinerary key={tour.id} tour={tour} />
       </main>
 
       <Footer />

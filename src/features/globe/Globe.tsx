@@ -1,28 +1,25 @@
 import { Component, lazy, Suspense, useState, type ReactNode } from 'react';
 import type { GlobeSceneProps } from './GlobeScene';
+import { supportsWebGL } from './webgl';
 
 // Three.js is large: load it only where a globe is actually drawn.
 const GlobeScene = lazy(() => import('./GlobeScene'));
 
-let webGLSupport: boolean | undefined;
-
-/** Also false when the browser could only render in slow software mode. */
-function supportsWebGL(): boolean {
-  if (webGLSupport === undefined) {
-    const context = document
-      .createElement('canvas')
-      .getContext('webgl2', { failIfMajorPerformanceCaveat: true });
-    webGLSupport = Boolean(context);
-    context?.getExtension('WEBGL_lose_context')?.loseContext();
-  }
-  return webGLSupport;
+interface SceneBoundaryProps {
+  fallback: ReactNode;
+  onError?: () => void;
+  children: ReactNode;
 }
 
-class SceneBoundary extends Component<{ fallback: ReactNode; children: ReactNode }> {
+class SceneBoundary extends Component<SceneBoundaryProps> {
   state = { failed: false };
 
   static getDerivedStateFromError() {
     return { failed: true };
+  }
+
+  componentDidCatch() {
+    this.props.onError?.();
   }
 
   render() {
@@ -32,18 +29,26 @@ class SceneBoundary extends Component<{ fallback: ReactNode; children: ReactNode
 
 interface GlobeProps extends Omit<GlobeSceneProps, 'onContextLost'> {
   /** Shown when 3D is unavailable or fails. */
-  fallback: ReactNode;
+  fallback?: ReactNode;
+  /** Called if 3D stops working after it has started. */
+  onUnavailable?: () => void;
 }
 
-export default function Globe({ fallback, ...sceneProps }: GlobeProps) {
+export default function Globe({ fallback = null, onUnavailable, ...sceneProps }: GlobeProps) {
   const [supported, setSupported] = useState(supportsWebGL);
   if (!supported) return fallback;
   if (sceneProps.cities.length === 0) return null;
 
   return (
-    <SceneBoundary fallback={fallback}>
+    <SceneBoundary fallback={fallback} onError={onUnavailable}>
       <Suspense fallback={null}>
-        <GlobeScene {...sceneProps} onContextLost={() => setSupported(false)} />
+        <GlobeScene
+          {...sceneProps}
+          onContextLost={() => {
+            setSupported(false);
+            onUnavailable?.();
+          }}
+        />
       </Suspense>
     </SceneBoundary>
   );
