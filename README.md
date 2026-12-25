@@ -1,6 +1,6 @@
 # Wanderluster
 
-A tour booking frontend for curated European trips, built with React 19 and TypeScript.
+A tour booking frontend for curated European trips, built with React 19, TypeScript and Three.js. The home page flies between tour routes on an interactive 3D globe.
 
 ## Run it
 
@@ -17,6 +17,7 @@ No backend is needed: with `VITE_ENABLE_MOCKS=true` (the default in `.env`), Moc
 | `npm test` | Unit and integration tests |
 | `npm run lint` | ESLint |
 | `npm run build` | Type-check and production build |
+| `npm run generate:land` | Rebuild the globe's land dots from Natural Earth data |
 
 ### Using the Spring backend
 
@@ -35,7 +36,7 @@ Types are in `src/types/index.ts`.
 ```
 src/
   app/         routes and root layout
-  features/    tours, booking, auth: API hooks, schemas and components
+  features/    tours, booking, auth, globe: API hooks, schemas and components
   pages/       one component per route
   components/  shared UI
   lib/         API client, query client, shared validation
@@ -48,4 +49,6 @@ src/
 - **Filters live in the URL**, so a filtered list survives a refresh and can be shared.
 - **React Hook Form and Zod** give each form one schema for both validation and types.
 - **Native `<dialog>`** provides focus trapping, Escape and focus return without a library.
+- **The globe is optional.** Three.js loads in its own chunk; without WebGL the hero shows a photo and never downloads it. Rendering stops off screen, and reduced motion gets a still globe.
+- **City actions exist outside the canvas**, so keyboard and screen reader users can do everything the globe offers.
 - **Tests render the real routes** and mock only the network.

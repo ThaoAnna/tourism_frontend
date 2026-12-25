@@ -5,17 +5,19 @@ import { parseFilters, type TourFilters } from './filters';
 export function useTourFilters() {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const setFilter = (key: keyof TourFilters, value: string) => {
+  const setFilters = (changes: Partial<TourFilters>) => {
     setSearchParams(
       (previous) => {
         const next = new URLSearchParams(previous);
-        if (!value || value === 'all') next.delete(key);
-        else next.set(key, value);
+        for (const [key, value] of Object.entries(changes)) {
+          if (!value || value === 'all') next.delete(key);
+          else next.set(key, value);
+        }
         return next;
       },
       { replace: true, preventScrollReset: true }
     );
   };
 
-  return { filters: parseFilters(searchParams), setFilter };
+  return { filters: parseFilters(searchParams), setFilters };
 }

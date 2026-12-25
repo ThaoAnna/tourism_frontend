@@ -1,5 +1,11 @@
-import { motion } from "framer-motion";
+import { useMemo, useRef, useState } from "react";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 import { ShieldCheck, MapPinned, Users, Zap } from "lucide-react";
+import { toCities } from "../features/globe/cities";
+import Globe from "../features/globe/Globe";
+import RoutePanel from "../features/globe/RoutePanel";
+import { useFeaturedTour } from "../features/globe/useFeaturedTour";
+import { useTours } from "../features/tours/api";
 import Container from "./layout/Container";
 
 const HERO_IMAGE =
@@ -25,26 +31,57 @@ const fadeUp = {
   }),
 };
 
+function HeroPhoto() {
+  return (
+    <div
+      className="h-full w-full bg-cover bg-center"
+      style={{ backgroundImage: `url(${HERO_IMAGE})` }}
+    />
+  );
+}
+
 interface HeroProps {
   onExploreTours: () => void;
   onPlanTrip: () => void;
+  onCitySelect: (city: string) => void;
 }
 
-export default function Hero({ onExploreTours, onPlanTrip }: HeroProps) {
+export default function Hero({ onExploreTours, onPlanTrip, onCitySelect }: HeroProps) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const visible = useInView(sectionRef);
+  const animated = !useReducedMotion();
+  const [engaged, setEngaged] = useState(false);
+
+  const { data: tours = [] } = useTours();
+  const featured = useFeaturedTour(tours.length, visible && animated && !engaged);
+  const tour = tours.at(featured.index);
+  const cities = useMemo(() => toCities(tour?.route ?? []), [tour]);
+
   return (
-    <section className="relative min-h-[78vh] md:min-h-[82vh] flex items-end pb-28 md:pb-32 lg:pb-36">
+    <section
+      ref={sectionRef}
+      className="relative flex min-h-[78vh] items-end overflow-hidden bg-[radial-gradient(circle_at_70%_40%,#1d3a5c,#0b1626_70%)] pb-28 md:min-h-[82vh] md:pb-32 lg:pb-36"
+    >
+      <div className="absolute inset-0">
+        <Globe
+          cities={cities}
+          stageRef={stageRef}
+          visible={visible}
+          animated={animated}
+          onCitySelect={onCitySelect}
+          fallback={<HeroPhoto />}
+        />
+      </div>
+      {/* Keeps the text readable wherever the globe is behind it. */}
       <div
-        className="absolute inset-0 bg-cover bg-center"
-        style={{ backgroundImage: `url(${HERO_IMAGE})` }}
-        aria-hidden
-      />
-      <div
-        className="absolute inset-0 bg-gradient-to-b from-navy/70 via-navy/55 to-navy/80"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-navy from-35% to-navy/10 to-65% lg:bg-gradient-to-r lg:from-navy/95 lg:from-0% lg:via-navy/50 lg:to-transparent lg:to-100%"
         aria-hidden
       />
 
-      <Container className="relative z-10 w-full pt-10 md:pt-16">
-        <div className="max-w-3xl">
+      {/* Not positioned: the globe measures the stage against the section. */}
+      <Container className="pointer-events-none z-10 grid w-full gap-6 pt-10 md:pt-16 lg:grid-cols-[1.15fr_1fr] lg:items-end lg:gap-10">
+        <div className="pointer-events-auto relative max-w-3xl">
           <motion.p
             className="text-gold text-xs md:text-sm font-semibold tracking-[0.2em] uppercase mb-4"
             custom={0}
@@ -110,6 +147,29 @@ export default function Hero({ onExploreTours, onPlanTrip }: HeroProps) {
               </li>
             ))}
           </motion.ul>
+        </div>
+
+        <div className="flex min-w-0 flex-col lg:h-full">
+          <div ref={stageRef} className="h-64 sm:h-80 lg:h-auto lg:min-h-72 lg:flex-1" />
+          <div
+            className="pointer-events-auto relative min-h-44"
+            onMouseEnter={() => setEngaged(true)}
+            onMouseLeave={() => setEngaged(false)}
+            onFocus={() => setEngaged(true)}
+            onBlur={() => setEngaged(false)}
+          >
+            {tour && (
+              <RoutePanel
+                tour={tour}
+                position={featured.index + 1}
+                total={tours.length}
+                playing={animated ? featured.playing : undefined}
+                onTogglePlaying={featured.togglePlaying}
+                onStep={featured.step}
+                onCitySelect={onCitySelect}
+              />
+            )}
+          </div>
         </div>
       </Container>
     </section>

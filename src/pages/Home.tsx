@@ -16,13 +16,19 @@ import { CATEGORIES, DURATION_OPTIONS } from "../utils/constants";
 export default function Home() {
   const toursSectionRef = useRef<HTMLElement>(null);
   const [selectedTour, setSelectedTour] = useState<Tour | null>(null);
-  const { filters, setFilter } = useTourFilters();
+  const { filters, setFilters } = useTourFilters();
   const { data: tours, isPending, isError, refetch } = useTours();
 
   const filteredTours = filterTours(tours ?? [], filters);
 
   const scrollToTours = () => {
     toursSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  // Other filters are cleared so the city always shows all of its tours.
+  const showCity = (city: string) => {
+    setFilters({ query: city, style: "all", duration: "all" });
+    scrollToTours();
   };
 
   const sectionTitle =
@@ -34,15 +40,19 @@ export default function Home() {
     <PageShell>
       <Header />
 
-      <Hero onExploreTours={scrollToTours} onPlanTrip={scrollToTours} />
+      <Hero
+        onExploreTours={scrollToTours}
+        onPlanTrip={scrollToTours}
+        onCitySelect={showCity}
+      />
 
       <TourSearchCard
         searchQuery={filters.query}
-        onSearchChange={(value) => setFilter("query", value)}
+        onSearchChange={(value) => setFilters({ query: value })}
         selectedCategory={filters.style}
-        onCategoryChange={(value) => setFilter("style", value)}
+        onCategoryChange={(value) => setFilters({ style: value })}
         selectedDuration={filters.duration}
-        onDurationChange={(value) => setFilter("duration", value)}
+        onDurationChange={(value) => setFilters({ duration: value })}
         categories={CATEGORIES}
         durations={DURATION_OPTIONS}
         onSearch={scrollToTours}
