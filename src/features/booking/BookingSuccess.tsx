@@ -23,8 +23,8 @@ export default function BookingSuccess({ tour, booking, children }: BookingSucce
 
   return (
     <div ref={ref} tabIndex={-1} className="outline-none">
-      <div className="w-16 h-16 mx-auto mb-5 bg-emerald/10 rounded-full flex items-center justify-center ring-4 ring-emerald/10">
-        <Check className="w-9 h-9 text-emerald" aria-hidden />
+      <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-emerald">
+        <Check className="size-8 text-white" aria-hidden />
       </div>
 
       <h3 className="text-2xl font-bold text-center text-navy mb-2 tracking-tight">
@@ -35,7 +35,7 @@ export default function BookingSuccess({ tour, booking, children }: BookingSucce
         <span className="font-semibold text-ink">{booking.customerEmail}</span>
       </p>
 
-      <dl className="bg-white rounded-xl p-4 mb-6 space-y-2.5 border border-navy/5">
+      <dl className="mb-6 space-y-2.5 rounded-xl bg-sand p-5">
         {[
           ["Tour", tour.name],
           ["Date", booking.travelDate],

@@ -1,39 +1,26 @@
-import { Clock, MapPin } from "lucide-react";
 import type { Tour } from "../../types";
-import { formatPrice } from "../../utils/helpers";
+import PriceBreakdown from "../tours/components/PriceBreakdown";
+import RouteMap from "../tours/components/RouteMap";
+import RouteStops from "../tours/components/RouteStops";
 
 export default function TourSummaryCard({ tour }: { tour: Tour }) {
   return (
-    <div className="bg-white rounded-2xl border border-navy/5 overflow-hidden shadow-md shadow-navy/5">
-      <div className="relative h-44 sm:h-52 overflow-hidden">
-        <img
-          src={tour.imageUrl}
-          alt={tour.name}
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-navy/70 to-transparent" />
-        <div className="absolute bottom-4 left-4 right-4">
-          <span className="inline-block bg-gold text-navy text-xs font-bold px-2.5 py-0.5 rounded-full mb-2">
-            {tour.style}
-          </span>
-          <h3 className="text-white font-bold text-lg leading-snug">{tour.name}</h3>
-        </div>
+    <div className="group overflow-hidden rounded-2xl bg-navy text-white shadow-lg shadow-navy/15">
+      {/* Hidden on phones so the form is not pushed too far down. */}
+      <div className="relative hidden sm:block">
+        <img src={tour.imageUrl} alt="" className="h-52 w-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-t from-navy to-transparent to-50%" />
       </div>
-      <div className="p-5 space-y-3">
-        <div className="flex items-center gap-2 text-sm text-muted">
-          <Clock className="w-4 h-4 text-emerald shrink-0" />
-          <span>{tour.duration} days</span>
+      <RouteMap route={tour.route} />
+      <div className="p-5 pt-4 sm:p-6 sm:pt-4">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="text-xl font-bold leading-snug tracking-tight">{tour.name}</h2>
+          <p className="shrink-0 text-sm font-semibold">{tour.duration} days</p>
         </div>
-        <div className="flex items-start gap-2 text-sm text-muted">
-          <MapPin className="w-4 h-4 text-terracotta shrink-0 mt-0.5" />
-          <span className="leading-snug">{tour.route.join(" → ")}</span>
-        </div>
-        <div className="pt-3 border-t border-navy/5">
-          <p className="text-xs text-muted uppercase tracking-wide font-medium">From</p>
-          <p className="text-2xl font-bold text-emerald mt-0.5">
-            {formatPrice(tour.totalPrice.min)}
-            <span className="text-sm font-normal text-muted"> / person</span>
-          </p>
+        <RouteStops route={tour.route} className="mt-2 text-sm text-white/75" />
+        <div className="mt-5 border-t border-white/10 pt-4">
+          <p className="mb-3 text-sm font-semibold">Per person includes</p>
+          <PriceBreakdown tour={tour} />
         </div>
       </div>
     </div>

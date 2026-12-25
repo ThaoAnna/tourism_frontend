@@ -35,11 +35,11 @@ export default function BookingPage() {
   return (
     <PageShell>
       <Header />
-      <main className="flex-1 section-spacing">
+      <main className="flex-1 py-8 md:py-12">
         <Container>
           <Link
             to={tourUrl}
-            className="inline-flex items-center gap-2 text-sm font-medium text-muted hover:text-navy transition-colors mb-8"
+            className="inline-flex items-center gap-2 text-sm font-medium text-muted hover:text-navy transition-colors mb-6"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden />
             Back to tour
@@ -48,10 +48,10 @@ export default function BookingPage() {
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 lg:gap-12 items-start">
             <div className="lg:col-span-2 space-y-5">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-emerald mb-2">
+                <p className="mb-1 text-sm font-semibold text-emerald">
                   Complete your booking
                 </p>
-                <h1 className="text-2xl md:text-3xl font-bold text-navy tracking-tight leading-tight">
+                <h1 className="text-3xl font-bold leading-tight tracking-tight text-navy md:text-4xl">
                   Reserve your adventure
                 </h1>
                 <p className="text-muted mt-2 text-sm leading-relaxed">
@@ -74,6 +74,7 @@ export default function BookingPage() {
                   tour={tour}
                   onSubmit={(values) => mutate({ ...values, tourId: tour.id })}
                   onCancel={() => navigate(tourUrl)}
+                  cancelLabel="Back"
                   isSubmitting={isPending}
                   submitError={error && getErrorMessage(error, BOOKING_FAILED_MESSAGE)}
                 />

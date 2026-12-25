@@ -1,9 +1,10 @@
 import { Link } from "react-router";
 import { motion } from "framer-motion";
-import { ArrowRight, Star } from "lucide-react";
+import { Star } from "lucide-react";
 import type { Tour } from "../../../types";
 import { formatPrice } from "../../../utils/helpers";
 import RouteMap from "./RouteMap";
+import RouteStops from "./RouteStops";
 
 interface TourCardProps {
   tour: Tour;
@@ -59,16 +60,7 @@ export default function TourCard({ tour, onBookClick, index = 0 }: TourCardProps
           </Link>
         </h3>
 
-        <p className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-white/75">
-          {tour.route.map((stop, i) => (
-            <span key={i} className="inline-flex items-center gap-1.5">
-              {stop}
-              {i < tour.route.length - 1 && (
-                <ArrowRight className="size-3 text-gold" aria-label="to" />
-              )}
-            </span>
-          ))}
-        </p>
+        <RouteStops route={tour.route} className="mt-2 text-sm text-white/75" />
 
         {tour.rating !== undefined && (
           <p className="mt-3 flex items-center gap-1.5 text-sm">
