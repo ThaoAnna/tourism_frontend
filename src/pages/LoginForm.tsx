@@ -1,12 +1,39 @@
-import { Link } from "react-router-dom";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { Link, useNavigate } from "react-router";
+import FormError from "../components/ui/FormError";
+import FormField from "../components/ui/FormField";
+import { useLogin } from "../features/auth/api";
 import AuthLayout, {
   authButtonClass,
   authFieldGroupClass,
   authInputClass,
   authLabelClass,
-} from "../components/auth/AuthLayout";
+} from "../features/auth/AuthLayout";
+import { loginSchema, type LoginValues } from "../features/auth/schema";
+import { getErrorMessage } from "../lib/api";
+
+const fieldStyles = {
+  className: authInputClass,
+  labelClassName: authLabelClass,
+  errorClassName: "border-terracotta",
+};
 
 export default function LoginForm() {
+  const navigate = useNavigate();
+  const { mutate, error, isPending } = useLogin();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<LoginValues>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { email: "", password: "" },
+  });
+
+  const onSubmit = (values: LoginValues) =>
+    mutate(values, { onSuccess: () => navigate("/") });
+
   return (
     <AuthLayout
       footer={
@@ -31,37 +58,32 @@ export default function LoginForm() {
           </p>
         </header>
 
-        <form className={authFieldGroupClass} noValidate>
-          <div>
-            <label htmlFor="login-email" className={authLabelClass}>
-              Email
-            </label>
-            <input
-              id="login-email"
-              type="email"
-              name="email"
-              autoComplete="email"
-              placeholder="you@example.com"
-              className={authInputClass}
-            />
-          </div>
+        <form className={authFieldGroupClass} noValidate onSubmit={handleSubmit(onSubmit)}>
+          <FormField
+            {...fieldStyles}
+            {...register("email")}
+            type="email"
+            label="Email"
+            error={errors.email?.message}
+            autoComplete="email"
+            placeholder="you@example.com"
+          />
+          <FormField
+            {...fieldStyles}
+            {...register("password")}
+            type="password"
+            label="Password"
+            error={errors.password?.message}
+            autoComplete="current-password"
+            placeholder="Enter your password"
+          />
 
-          <div>
-            <label htmlFor="login-password" className={authLabelClass}>
-              Password
-            </label>
-            <input
-              id="login-password"
-              type="password"
-              name="password"
-              autoComplete="current-password"
-              placeholder="Enter your password"
-              className={authInputClass}
-            />
-          </div>
+          <FormError
+            message={error ? getErrorMessage(error, "We could not sign you in. Please try again.") : undefined}
+          />
 
-          <button type="submit" className={`${authButtonClass} mt-1`}>
-            Sign in
+          <button type="submit" disabled={isPending} className={`${authButtonClass} mt-1`}>
+            {isPending ? "Signing in…" : "Sign in"}
           </button>
         </form>
       </div>

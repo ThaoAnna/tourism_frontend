@@ -1,6 +1,7 @@
+import { useEffect, useRef } from "react";
 import { Search } from "lucide-react";
-import type { CategoryOption } from "../types";
-import Container from "./layout/Container";
+import type { CategoryOption } from "../../../types";
+import Container from "../../../components/layout/Container";
 
 interface TourSearchCardProps {
   searchQuery: string;
@@ -30,6 +31,15 @@ export default function TourSearchCard({
   durations,
   onSearch,
 }: TourSearchCardProps) {
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  // Router updates run in a transition, which drops keystrokes on a controlled
+  // input. The input owns its text; the URL only overrides it while not in use.
+  useEffect(() => {
+    const input = searchRef.current;
+    if (input && document.activeElement !== input) input.value = searchQuery;
+  }, [searchQuery]);
+
   return (
     <div className="relative z-20 -mt-16 md:-mt-20 px-5 md:px-8">
       <Container>
@@ -48,7 +58,8 @@ export default function TourSearchCard({
               <input
                 id="tour-search"
                 type="search"
-                value={searchQuery}
+                ref={searchRef}
+                defaultValue={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder="City, tour name, or style..."
                 className={fieldClass}

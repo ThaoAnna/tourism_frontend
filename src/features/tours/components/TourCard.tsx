@@ -1,45 +1,27 @@
 import React from "react";
-import { useHistory } from "react-router-dom";
+import { Link } from "react-router";
 import { motion } from "framer-motion";
 import { MapPin, Star } from "lucide-react";
-import type { Tour } from "../types/index";
-import { formatPrice } from "../utils/helpers";
-import { getTourRating } from "../utils/constants";
+import type { Tour } from "../../../types";
+import { formatPrice } from "../../../utils/helpers";
 
 interface TourCardProps {
   tour: Tour;
-  onViewDetails: (tour: Tour) => void;
-  onBookClick?: (tour: Tour) => void;
+  onBookClick: (tour: Tour) => void;
   index?: number;
 }
 
 const TourCard: React.FC<TourCardProps> = ({
   tour,
-  onViewDetails,
   onBookClick,
   index = 0,
 }) => {
-  const history = useHistory();
-  const { rating, reviewCount } = {
-    rating: tour.rating ?? getTourRating(tour.id).rating,
-    reviewCount: tour.reviewCount ?? getTourRating(tour.id).reviewCount,
-  };
+  const detailUrl = `/tour/${tour.id}`;
   const locationLabel = tour.route.slice(0, 3).join(" · ");
   const shortDescription =
     tour.description.length > 110
       ? `${tour.description.slice(0, 110).trim()}…`
       : tour.description;
-
-  const handleBookNow = () => {
-    if (onBookClick) {
-      onBookClick(tour);
-      return;
-    }
-    history.push({
-      pathname: "/booking",
-      state: { tour },
-    });
-  };
 
   return (
     <motion.article
@@ -54,13 +36,17 @@ const TourCard: React.FC<TourCardProps> = ({
       }}
       whileHover={{ y: -6, boxShadow: "0 20px 40px -12px rgba(19, 34, 56, 0.18)" }}
     >
-      <div
-        className="relative overflow-hidden cursor-pointer"
-        onClick={() => onViewDetails(tour)}
+      <Link
+        to={detailUrl}
+        className="relative block overflow-hidden"
+        // The title below is the accessible link to the same page.
+        tabIndex={-1}
+        aria-hidden
       >
         <img
           src={tour.imageUrl}
-          alt={tour.name}
+          alt=""
+          loading="lazy"
           className="w-full h-56 object-cover transition-transform duration-500 ease-out group-hover:scale-105"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-navy/40 via-transparent to-transparent pointer-events-none" />
@@ -70,14 +56,13 @@ const TourCard: React.FC<TourCardProps> = ({
         <span className="absolute top-3 right-3 bg-navy/80 text-white px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-sm">
           {tour.duration} Days
         </span>
-      </div>
+      </Link>
 
       <div className="p-5 md:p-6 flex flex-col flex-1">
-        <h3
-          className="text-lg font-bold text-ink leading-snug cursor-pointer hover:text-emerald transition-colors"
-          onClick={() => onViewDetails(tour)}
-        >
-          {tour.name}
+        <h3 className="text-lg font-bold text-ink leading-snug">
+          <Link to={detailUrl} className="hover:text-emerald transition-colors">
+            {tour.name}
+          </Link>
         </h3>
 
         <div className="flex items-center gap-1.5 mt-2 text-sm text-muted">
@@ -89,11 +74,13 @@ const TourCard: React.FC<TourCardProps> = ({
           {shortDescription}
         </p>
 
-        <div className="flex items-center gap-1.5 mt-3 text-sm">
-          <Star className="w-4 h-4 fill-gold text-gold" aria-hidden />
-          <span className="font-semibold text-ink">{rating.toFixed(1)}</span>
-          <span className="text-muted">({reviewCount} reviews)</span>
-        </div>
+        {tour.rating !== undefined && (
+          <div className="flex items-center gap-1.5 mt-3 text-sm">
+            <Star className="w-4 h-4 fill-gold text-gold" aria-hidden />
+            <span className="font-semibold text-ink">{tour.rating.toFixed(1)}</span>
+            <span className="text-muted">({tour.reviewCount ?? 0} reviews)</span>
+          </div>
+        )}
 
         <div className="mt-auto pt-5 border-t border-navy/5">
           <div className="flex items-end justify-between gap-3 mb-4">
@@ -112,16 +99,12 @@ const TourCard: React.FC<TourCardProps> = ({
           </div>
 
           <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => onViewDetails(tour)}
-              className="btn-outline flex-1"
-            >
+            <Link to={detailUrl} className="btn-outline flex-1">
               View Details
-            </button>
+            </Link>
             <button
               type="button"
-              onClick={handleBookNow}
+              onClick={() => onBookClick(tour)}
               className="btn-emerald flex-1"
             >
               Book Now

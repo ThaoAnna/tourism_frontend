@@ -1,23 +1,21 @@
 import React from "react";
 import TourCard from "./TourCard";
-import type { Tour } from "../types/index";
+import type { Tour } from "../../../types";
 
 interface TourListProps {
   tours: Tour[];
-  onViewDetails: (tour: Tour) => void;
   onBookClick: (tour: Tour) => void;
   loading: boolean;
 }
 
 const TourList: React.FC<TourListProps> = ({
   tours,
-  onViewDetails,
   onBookClick,
   loading,
 }) => {
   if (loading) {
     return (
-      <div className="tour-grid">
+      <div className="tour-grid" aria-busy="true">
         {[1, 2, 3, 4, 5, 6].map((i) => (
           <div
             key={i}
@@ -45,7 +43,6 @@ const TourList: React.FC<TourListProps> = ({
           key={tour.id}
           tour={tour}
           index={index}
-          onViewDetails={onViewDetails}
           onBookClick={onBookClick}
         />
       ))}

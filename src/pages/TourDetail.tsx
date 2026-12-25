@@ -1,14 +1,13 @@
-import React, { useState, useEffect } from "react";
-import { useHistory } from "react-router-dom";
-import { useParams } from "react-router-dom";
+import { useState } from "react";
+import { Link, useParams } from "react-router";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
-import BookingForm from "../pages/BookingForm";
+import StatusMessage from "../components/StatusMessage";
 import PageShell from "../components/layout/PageShell";
 import Container from "../components/layout/Container";
-import type { Tour, BookingRequest } from "../types/index";
-import { toursData } from "../data/tour";
-import { bookingService } from "../services/bookingService";
+import BookingDialog from "../features/booking/BookingDialog";
+import { useTour } from "../features/tours/api";
+import { getErrorStatus } from "../lib/api";
 import {
   MapPin,
   Clock,
@@ -16,7 +15,6 @@ import {
   ArrowLeft,
   CheckCircle,
   Star,
-  X,
   Utensils,
   BedDouble,
   Bus,
@@ -24,53 +22,31 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { formatPrice } from "../utils/helpers";
-import { getTourRating } from "../utils/constants";
 
-const TourDetail: React.FC = () => {
-  const { id } = useParams<{ id: string }>();
-  const history = useHistory();
-  const [tour, setTour] = useState<Tour | null>(null);
-  const [showBookingModal, setShowBookingModal] = useState<boolean>(false);
+export default function TourDetail() {
+  const { id = "" } = useParams();
+  const { data: tour, error, isPending, refetch } = useTour(id);
+  const [showBookingModal, setShowBookingModal] = useState(false);
 
-  useEffect(() => {
-    if (id) {
-      const foundTour = toursData.find((t) => t.id === parseInt(id));
-      setTour(foundTour || null);
-    }
-  }, [id]);
-
-  const handleBookingSubmit = async (
-    bookingData: BookingRequest
-  ): Promise<void> => {
-    await bookingService.create(bookingData);
-    alert("Booking successful! Check your email for confirmation.");
-    setShowBookingModal(false);
-  };
-
-  if (!tour) {
-    return (
-      <PageShell>
-        <Header />
-        <main className="flex-1 flex items-center justify-center section-spacing">
-          <div className="text-center">
-            <p className="text-muted text-lg font-medium">Tour not found</p>
-            <button
-              onClick={() => history.push("/")}
-              className="btn-outline mt-6"
-            >
-              Back to Home
-            </button>
-          </div>
-        </main>
-        <Footer />
-      </PageShell>
-    );
+  if (isPending) {
+    return <StatusMessage title="Loading tour…" />;
   }
 
-  const { rating, reviewCount } = {
-    rating: tour.rating ?? getTourRating(tour.id).rating,
-    reviewCount: tour.reviewCount ?? getTourRating(tour.id).reviewCount,
-  };
+  if (!tour) {
+    const notFound = getErrorStatus(error) === 404;
+    return (
+      <StatusMessage title={notFound ? "Tour not found" : "We couldn't load this tour."}>
+        {!notFound && (
+          <button type="button" onClick={() => refetch()} className="btn-emerald">
+            Try again
+          </button>
+        )}
+        <Link to="/" className="btn-outline">
+          Back to Home
+        </Link>
+      </StatusMessage>
+    );
+  }
 
   return (
     <PageShell>
@@ -86,13 +62,13 @@ const TourDetail: React.FC = () => {
           />
           <div className="absolute inset-0 bg-gradient-to-t from-navy/80 via-navy/30 to-navy/10" />
           <Container wide className="relative h-full flex flex-col justify-end pb-8 md:pb-10">
-            <button
-              onClick={() => history.push("/")}
+            <Link
+              to="/"
               className="absolute top-6 left-5 md:left-8 inline-flex items-center gap-2 text-white/90 hover:text-white text-sm font-medium transition-colors bg-white/10 backdrop-blur-sm px-4 py-2 rounded-full border border-white/20"
             >
               <ArrowLeft className="w-4 h-4" />
               Back to Tours
-            </button>
+            </Link>
 
             <div className="flex flex-wrap items-center gap-2 mb-3">
               <span className="bg-gold text-navy px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide">
@@ -112,11 +88,13 @@ const TourDetail: React.FC = () => {
                 <MapPin className="w-4 h-4 text-gold shrink-0" />
                 <span>{tour.route.join(" · ")}</span>
               </div>
-              <div className="flex items-center gap-1.5">
-                <Star className="w-4 h-4 fill-gold text-gold shrink-0" />
-                <span className="font-semibold text-white">{rating.toFixed(1)}</span>
-                <span className="text-white/70">({reviewCount} reviews)</span>
-              </div>
+              {tour.rating !== undefined && (
+                <div className="flex items-center gap-1.5">
+                  <Star className="w-4 h-4 fill-gold text-gold shrink-0" />
+                  <span className="font-semibold text-white">{tour.rating.toFixed(1)}</span>
+                  <span className="text-white/70">({tour.reviewCount ?? 0} reviews)</span>
+                </div>
+              )}
             </div>
           </Container>
         </div>
@@ -334,37 +312,8 @@ const TourDetail: React.FC = () => {
       </div>
 
       {showBookingModal && (
-        <div className="fixed inset-0 bg-navy/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 sm:p-6">
-          <div className="bg-sand rounded-2xl max-w-md w-full max-h-[90vh] flex flex-col shadow-2xl shadow-navy/20 overflow-hidden border border-navy/10">
-            <div className="shrink-0 bg-white flex justify-between items-center px-5 sm:px-6 py-4 sm:py-5 border-b border-navy/10">
-              <div className="min-w-0 pr-3">
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted">
-                  Reserve your spot
-                </p>
-                <h2 className="text-base sm:text-lg font-bold text-navy mt-0.5 leading-snug truncate">
-                  {tour.name}
-                </h2>
-              </div>
-              <button
-                onClick={() => setShowBookingModal(false)}
-                className="w-9 h-9 rounded-full bg-sand flex items-center justify-center text-muted hover:text-ink hover:bg-sand-dark transition-colors shrink-0"
-                aria-label="Close booking modal"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <div className="flex-1 overflow-y-auto px-5 sm:px-6 py-5">
-              <BookingForm
-                tour={tour}
-                onSubmit={handleBookingSubmit}
-                onCancel={() => setShowBookingModal(false)}
-              />
-            </div>
-          </div>
-        </div>
+        <BookingDialog tour={tour} onClose={() => setShowBookingModal(false)} />
       )}
     </PageShell>
   );
-};
-
-export default TourDetail;
+}

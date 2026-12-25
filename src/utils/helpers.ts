@@ -1,6 +1,6 @@
 // src/utils/helpers.ts (FRONTEND)
 export const formatPrice = (price: number): string => {
-  return `€${price.toLocaleString()}`; // Display formatting for UI
+  return `€${price.toLocaleString('en-US')}`; // Display formatting for UI
 };
 
 export const formatDate = (dateString: string): string => {
@@ -25,9 +25,8 @@ export const calculateTotalPriceRange = (
 });
 
 export const getTodayDate = (): string => {
-  return new Date().toISOString().split('T')[0]; // For date input min value
-};
-
-export const validateEmail = (email: string): boolean => {
-  return /\S+@\S+\.\S+/.test(email); // Form validation
+  // Local calendar day: toISOString() is UTC and can be off by one.
+  const now = new Date();
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 };

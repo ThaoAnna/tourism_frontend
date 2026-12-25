@@ -1,5 +1,4 @@
-// import type {Tour} from '../components/TourCard';
-import type { Tour } from '../types/index';
+import type { Tour } from '../../types';
 
 export const toursData: Tour[] = [
   {

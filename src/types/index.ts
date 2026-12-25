@@ -21,7 +21,7 @@ export interface Tour {
   imageUrl: string;
   highlights: string[];
   description: string;
-  /** Optional display fields for product cards (future reviews API) */
+  /** Shown only when the API provides real reviews */
   rating?: number;
   reviewCount?: number;
 }

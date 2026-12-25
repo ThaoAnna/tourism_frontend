@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
-import { AuroraCanvas } from "../ui/aurora-canvas";
-import Header from "../Header";
+import { AuroraCanvas } from "../../components/ui/aurora-canvas";
+import Header from "../../components/Header";
+
+// Stable reference: a new array would restart the canvas animation on every render.
+const AURORA_COLORS = ["#00ff87", "#60efff", "#0061ff", "#ff0099"];
 
 interface AuthLayoutProps {
   children: ReactNode;
@@ -12,7 +15,7 @@ export default function AuthLayout({ children, footer }: AuthLayoutProps) {
     <div className="min-h-screen relative flex flex-col pt-16">
       <AuroraCanvas
         className="absolute inset-0 -z-10 h-full w-full opacity-60"
-        colors={["#00ff87", "#60efff", "#0061ff", "#ff0099"]}
+        colors={AURORA_COLORS}
         speed={0.2}
         layers={2}
         interactive
@@ -38,6 +41,6 @@ export const authInputClass =
   "w-full min-h-11 px-3 text-sm text-gray-900 placeholder:text-gray-400 border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/25 focus:border-blue-500 transition-colors";
 
 export const authButtonClass =
-  "w-full min-h-11 px-4 text-sm font-semibold text-white bg-gray-900 rounded-lg hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:ring-offset-2 transition-colors";
+  "w-full min-h-11 px-4 text-sm font-semibold text-white bg-gray-900 rounded-lg disabled:opacity-70 hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:ring-offset-2 transition-colors";
 
 export const authFieldGroupClass = "space-y-4";

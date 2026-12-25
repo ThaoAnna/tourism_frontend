@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import Container from "./layout/Container";
 
 export default function Footer() {
@@ -40,9 +40,9 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <a href="#tours" className="hover:text-gold transition-colors">
+                <Link to="/#tours" className="hover:text-gold transition-colors">
                   Tours
-                </a>
+                </Link>
               </li>
               <li>
                 <Link to="/login" className="hover:text-gold transition-colors">
@@ -67,6 +67,11 @@ export default function Footer() {
           <p className="text-center text-white/40 text-sm">
             © {new Date().getFullYear()} Wanderluster. All rights reserved.
           </p>
+          {import.meta.env.VITE_ENABLE_MOCKS === "true" && (
+            <p className="mt-2 text-center text-white/60 text-xs">
+              Demo mode: accounts and bookings are simulated, nothing is stored or charged.
+            </p>
+          )}
         </Container>
       </div>
     </footer>
