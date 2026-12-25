@@ -8,14 +8,6 @@ import { getTodayDate } from "../../utils/helpers";
 import PriceSummary from "./PriceSummary";
 import { bookingSchema, MAX_TRAVELERS, type BookingValues } from "./schema";
 
-const fieldStyles = {
-  // 16px text on phones: iOS zooms the page into anything smaller.
-  className:
-    "w-full min-h-11 px-4 py-2.5 text-base sm:text-sm text-ink bg-white border border-navy/20 rounded-xl focus:outline-none focus:ring-2 focus:ring-gold/50 focus:border-gold-dark transition-colors placeholder:text-muted/70",
-  labelClassName: "mb-1.5 block text-sm font-medium text-ink",
-  errorClassName: "border-terracotta focus:ring-terracotta/25 focus:border-terracotta",
-};
-
 const legendClass = "mb-3 font-display text-lg font-bold tracking-tight text-navy";
 
 interface BookingFormProps {
@@ -62,8 +54,7 @@ export default function BookingForm({
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <FormField
-              {...fieldStyles}
-              {...register("customerName")}
+                {...register("customerName")}
               label="Full Name *"
               error={errors.customerName?.message}
               autoComplete="name"
@@ -71,7 +62,6 @@ export default function BookingForm({
             />
           </div>
           <FormField
-            {...fieldStyles}
             {...register("customerEmail")}
             type="email"
             label="Email *"
@@ -80,7 +70,6 @@ export default function BookingForm({
             placeholder="john@example.com"
           />
           <FormField
-            {...fieldStyles}
             {...register("customerPhone")}
             type="tel"
             label="Phone *"
@@ -95,7 +84,6 @@ export default function BookingForm({
         <legend className={legendClass}>Trip details</legend>
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField
-            {...fieldStyles}
             {...register("travelDate")}
             type="date"
             min={getTodayDate()}
@@ -103,7 +91,6 @@ export default function BookingForm({
             error={errors.travelDate?.message}
           />
           <FormField
-            {...fieldStyles}
             {...register("numberOfPeople", { valueAsNumber: true })}
             type="number"
             min={1}
